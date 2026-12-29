@@ -11,7 +11,7 @@
 import React from 'react';
 import { FILAMENTOS } from '../data/filaments';
 import { useCarousel } from '../hooks/useCarousel';
-import FilamentCard from './FilamentCard';
+import FilamentCard from './filamentCard';
 import CarouselDots from './CarouselDots';
 import './Carousel.css';
 
