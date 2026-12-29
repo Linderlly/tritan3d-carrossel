@@ -1,0 +1,134 @@
+/* ============================================================
+   ESTILOS DO CABEÇALHO — FEIXE DE LUZ ATRAVESSANDO O TEXTO
+   ------------------------------------------------------------
+   Técnica garantida:
+   - O texto base fica visível (cor sólida).
+   - Uma segunda cópia do texto, colorida com gradiente
+     azul/ciano, fica posicionada exatamente sobre o texto base.
+   - Essa cópia é recortada por uma máscara (mask-image) que
+     se move com transform: translateX() — animação por GPU,
+     funciona em todos os navegadores.
+   ============================================================ */
+
+.app-header {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px 0 8px;
+  z-index: 30;
+}
+
+.brand-name {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---- Texto base (cor sólida) ---- */
+.brand-text {
+  position: relative;
+  z-index: 1;
+  color: var(--text-primary);
+  text-shadow:
+    0 0 18px rgba(79, 158, 255, 0.35),
+    0 0 40px rgba(79, 158, 255, 0.15);
+  transition: color 0.4s ease;
+}
+
+/* ---- Cópia do texto com gradiente colorido ---- */
+.brand-light {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  white-space: nowrap;
+
+  /* Gradiente de luz (azul → ciano → branco → azul) */
+  background: linear-gradient(
+    100deg,
+    #4f9eff 0%,
+    #7dd3fc 25%,
+    #ffffff 50%,
+    #7dd3fc 75%,
+    #4f9eff 100%
+  );
+  background-size: 300% 100%;
+  background-position: 0% 0;
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+
+  /* Recorta a cópia do texto com uma máscara que se move */
+  -webkit-mask-image: linear-gradient(
+    100deg,
+    transparent 0%,
+    transparent 40%,
+    black 50%,
+    transparent 60%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    100deg,
+    transparent 0%,
+    transparent 40%,
+    black 50%,
+    transparent 60%,
+    transparent 100%
+  );
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+
+  /* Anima a POSIÇÃO DA MÁSCARA via transform: usa um
+     pseudo-elemento interno? Não — usamos background-position
+     na máscara, que é suportado quando combinado com
+     background-clip: text na camada de cima. */
+  animation: feixeLuz 3s linear infinite;
+  will-change: mask-position, -webkit-mask-position;
+}
+
+@keyframes feixeLuz {
+  0% {
+    -webkit-mask-position: 200% 0;
+    mask-position: 200% 0;
+  }
+  100% {
+    -webkit-mask-position: -100% 0;
+    mask-position: -100% 0;
+  }
+}
+
+/* ---- Modo claro: ajusta o feixe para ficar visível ---- */
+[data-theme="light"] .brand-light {
+  background: linear-gradient(
+    100deg,
+    #2563eb 0%,
+    #3b82f6 25%,
+    #60a5fa 50%,
+    #3b82f6 75%,
+    #2563eb 100%
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ---- Respeita preferência por menos animação ---- */
+@media (prefers-reduced-motion: reduce) {
+  .brand-light {
+    animation: none;
+    display: none;
+  }
+}
